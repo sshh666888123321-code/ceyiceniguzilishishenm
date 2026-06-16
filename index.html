@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>测测：骨子里你是怎样的人？</title>
+  <style>
+    :root{
+      --bg:#f7f7f5;
+      --paper:#ffffff;
+      --ink:#050505;
+      --muted:#777;
+      --line:#d8d8d5;
+      --soft:#eeeeeb;
+      --blue:#87adc6;
+      --blue-dark:#5f879f;
+      --shadow:0 18px 45px rgba(0,0,0,.08);
+      --radius:18px;
+      --max:760px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;}
+    body{overflow-x:hidden;}
+    button,input{font:inherit;}
+    .app{width:100%;max-width:var(--max);margin:0 auto;min-height:100vh;background:#fff;position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.02);}
+    .screen{display:none;min-height:100vh;padding:clamp(26px,6vw,54px) clamp(22px,6vw,58px);animation:fade .28s ease both;}
+    .screen.active{display:block;}
+    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+    /* Home */
+    .home{padding-top:48px;}
+    .top-rule{display:flex;align-items:center;gap:18px;margin:28px 0 72px;}
+    .top-rule:before{content:"";height:2px;background:#111;opacity:.45;flex:1;}
+    .arrow-mark{width:66px;height:56px;border-radius:10px;background:var(--blue);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.12);position:relative;flex:0 0 auto;}
+    .arrow-mark:after{content:"";position:absolute;left:22px;top:15px;border-top:13px solid transparent;border-bottom:13px solid transparent;border-left:24px solid #fff;filter:drop-shadow(-9px 0 0 #fff);}
+    .kicker{font-size:clamp(20px,4vw,26px);font-weight:900;letter-spacing:.03em;margin-bottom:42px;}
+    .home-title{font-size:clamp(62px,13vw,105px);line-height:1.04;font-weight:1000;letter-spacing:-.06em;margin:0 0 34px;}
+    .hero{margin:0 calc(clamp(22px,6vw,58px) * -1) 34px;height:clamp(360px,67vw,520px);position:relative;overflow:hidden;background:linear-gradient(180deg,#dbd8d0 0%,#adaca7 34%,#454a4d 74%,#161719 100%);}
+    .hero:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 25%,rgba(255,218,174,.95),transparent 30%),radial-gradient(circle at 18% 38%,rgba(255,255,255,.28),transparent 20%),linear-gradient(90deg,rgba(0,0,0,.45),transparent 43%);mix-blend-mode:screen;opacity:.7;}
+    .hero:after{content:"";position:absolute;left:34%;bottom:-4%;width:34%;height:72%;border-radius:48% 48% 0 0;background:#08090a;box-shadow:-230px -55px 0 -95px rgba(0,0,0,.48);filter:blur(.2px);}
+    .hero .head{position:absolute;left:43%;top:29%;width:88px;height:100px;background:#060607;border-radius:50% 50% 46% 46%;z-index:2;}
+    .hero .head:before{content:"";position:absolute;left:10px;top:-40px;width:68px;height:58px;border-radius:50%;background:#060607;box-shadow:-22px 14px 0 -14px #060607,24px 8px 0 -18px #060607;}
+    .hero .rail{position:absolute;bottom:15%;left:0;right:0;height:8px;background:rgba(0,0,0,.38);}
+    .intro{font-size:17px;line-height:1.85;color:#555;margin:0 0 28px;}
+    .primary{width:100%;border:0;border-radius:0;background:#eee;height:68px;font-weight:900;letter-spacing:.3em;color:#111;cursor:pointer;transition:.2s ease;box-shadow:inset 0 0 0 1px rgba(0,0,0,.02);}
+    .primary:active{transform:scale(.985);background:#e2e2df;}
+    .tiny{margin-top:14px;text-align:center;color:#888;font-size:13px;letter-spacing:.08em;}
+
+    /* Quiz */
+    .quiz-head{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);padding:16px 0 14px;margin:-16px 0 42px;}
+    .part-row{display:flex;align-items:center;justify-content:space-between;color:#555;font-size:14px;font-style:italic;letter-spacing:.04em;margin-bottom:12px;}
+    .progress{height:2px;background:#ddd;position:relative;overflow:hidden;}
+    .progress span{position:absolute;left:0;top:0;bottom:0;background:#111;width:0%;transition:.28s ease;}
+    .question{margin:0 0 54px;}
+    .q-title{display:flex;align-items:flex-start;gap:12px;margin:0 0 22px;font-size:clamp(23px,5.2vw,36px);font-weight:1000;line-height:1.28;letter-spacing:-.04em;}
+    .num{display:inline-grid;place-items:center;width:36px;height:31px;border-radius:6px;background:var(--blue);color:#fff;font-weight:900;font-size:22px;line-height:1;box-shadow:inset 0 0 0 1px var(--blue-dark),0 2px 0 rgba(0,0,0,.18);flex:0 0 auto;margin-top:1px;}
+    .options{display:grid;gap:10px;margin-left:0;}
+    .option{display:flex;gap:12px;align-items:flex-start;border:1px solid transparent;background:#fff;border-radius:14px;padding:14px 14px 14px 0;cursor:pointer;transition:.16s ease;}
+    .option:hover{background:#fafafa;}
+    .option.selected{background:#f2f6f8;border-color:#b6cfdf;box-shadow:0 8px 20px rgba(95,135,159,.12);padding-left:12px;}
+    .letter{width:36px;flex:0 0 36px;font-size:clamp(24px,5.4vw,38px);font-weight:1000;line-height:1;letter-spacing:-.03em;}
+    .text{font-size:clamp(23px,5.2vw,36px);font-weight:900;line-height:1.24;letter-spacing:-.04em;}
+    .nav{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 28%);padding:34px 0 max(22px,env(safe-area-inset-bottom));margin-top:24px;z-index:20;}
+    .ghost{background:#fff;border:1px solid #ddd;color:#111;width:100%;height:62px;font-weight:900;letter-spacing:.22em;cursor:pointer;}
+    .nav-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .secondary{background:#fff;border:1px solid #ddd;color:#555;width:100%;height:62px;font-weight:800;letter-spacing:.18em;cursor:pointer;}
+    .tip{display:none;margin:0 0 14px;color:#b35b3c;font-size:14px;text-align:center;}
+    .tip.show{display:block;}
+
+    /* Result */
+    .result-screen{background:#f3f3f1;}
+    .report-top{text-align:center;padding:18px 0 38px;}
+    .eyebrow{font-size:15px;letter-spacing:.38em;color:#777;margin-bottom:18px;}
+    .result-code{font-size:84px;line-height:1;color:#1e9deb;font-weight:1000;margin:0 0 12px;}
+    .result-name{font-size:29px;font-weight:900;margin:0 0 20px;letter-spacing:.04em;}
+    .mini-line{width:58px;height:1px;background:#222;margin:0 auto 25px;opacity:.4;}
+    .result-desc{color:#555;font-size:16px;line-height:1.9;font-style:italic;margin:0 auto;max-width:560px;}
+    .card{background:#fff;margin:24px 0;padding:28px 26px;box-shadow:var(--shadow);}
+    .card-title{font-size:24px;font-weight:900;margin:0 0 20px;display:flex;align-items:center;gap:14px;letter-spacing:-.02em;}
+    .card-title:before{content:"";width:3px;height:32px;background:#111;display:inline-block;}
+    .card p{margin:0;color:#555;font-size:18px;line-height:2;letter-spacing:.03em;text-align:justify;}
+    .score-mini{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:22px 0 0;}
+    .pill{border:1px solid #ddd;background:#fff;border-radius:999px;padding:8px 12px;color:#666;font-size:13px;}
+    .copy-box{display:grid;gap:12px;margin:32px 0 0;}
+    .footer-note{text-align:center;color:#8a8a8a;font-size:13px;line-height:1.8;margin:20px 0 0;}
+    .hide{display:none!important;}
+
+    @media (max-width:420px){
+      .screen{padding-left:18px;padding-right:18px;}
+      .home-title{font-size:58px;}
+      .q-title{font-size:23px;}
+      .text{font-size:23px;}
+      .letter{font-size:24px;width:34px;flex-basis:34px;}
+      .num{width:32px;height:29px;font-size:20px;}
+      .card{padding:24px 22px;}
+      .card p{font-size:16px;}
+    }
+  </style>
+</head>
+<body>
+  <main class="app" id="app">
+    <section class="screen home active" id="homeScreen">
+      <div class="top-rule"><div class="arrow-mark" aria-hidden="true"></div></div>
+      <div class="kicker">｜ 遵从第一直觉，不要犹豫～</div>
+      <h1 class="home-title">测测：<br>骨子里<br>你是怎样的人？</h1>
+      <div class="hero" aria-hidden="true"><span class="head"></span><span class="rail"></span></div>
+      <p class="intro">有些人表面温柔，骨子里很清醒；有些人看起来随和，其实有自己的边界。别想太久，凭第一感觉选，答案会更准。</p>
+      <button class="primary" id="startBtn">开始测试</button>
+      <div class="tiny">24 题｜约 1 分钟｜结果仅供娱乐参考</div>
+    </section>
+
+    <section class="screen" id="quizScreen">
+      <div class="quiz-head">
+        <div class="part-row"><span id="partText">Part 1 / 4</span><span id="percentText">25%</span></div>
+        <div class="progress"><span id="progressBar"></span></div>
+      </div>
+      <div id="questionsWrap"></div>
+      <div class="nav">
+        <div class="tip" id="tipText">先把这一页都选完，再进入下一步～</div>
+        <div class="nav-row">
+          <button class="secondary" id="prevBtn">BACK</button>
+          <button class="ghost" id="nextBtn">NEXT STEP</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen result-screen" id="resultScreen">
+      <div class="report-top">
+        <div class="eyebrow">ANALYSIS REPORT</div>
+        <div class="result-code" id="resultCode">A</div>
+        <h2 class="result-name" id="resultName">温柔共感型</h2>
+        <div class="mini-line"></div>
+        <p class="result-desc" id="resultDesc">你不是没有锋芒，只是更愿意先照顾感受。</p>
+        <div class="score-mini" id="scoreMini"></div>
+      </div>
+      <div id="resultCards"></div>
+      <div class="copy-box">
+        <button class="primary" id="copyBtn">复制结果文案</button>
+        <button class="ghost" id="restartBtn">重新测试</button>
+      </div>
+      <p class="footer-note">本测试是风格型人格娱乐分析，不代表心理诊断。<br>真正的你，永远比一个结果复杂。</p>
+    </section>
+  </main>
+
+  <script>
+    const QUESTIONS = [
+      { q:'你走进一个陌生房间，第一眼会看哪里？', a:['有没有熟悉、安心的人','光线、气味、整体氛围','出口和最安静的位置','谁在观察你、谁最有存在感'] },
+      { q:'别人突然夸你，你的第一反应是：', a:['开心，但会有点不好意思','先判断对方是不是真心的','表面淡定，心里其实记很久','立刻接住，甚至反夸回去'] },
+      { q:'你最受不了哪种关系状态？', a:['忽冷忽热，猜来猜去','太黏太近，没有空间','被安排、被控制、被定义','表面热闹，实际没人懂你'] },
+      { q:'遇到真正喜欢的东西，你通常会：', a:['慢慢靠近，先确认安全感','反复观察，越看越上头','直接行动，不想错过','表面无所谓，心里已经沦陷'] },
+      { q:'你觉得自己骨子里更像哪一种人？', a:['温柔敏感，很容易心软','清醒克制，不轻易交心','强势独立，不喜欢被管','外热内冷，藏着很多情绪'] },
+      { q:'朋友找你倾诉时，你最常出现的状态是：', a:['认真共情，忍不住替对方难过','先听完整，再帮对方理清问题','直接指出关键，不喜欢绕圈','嘴上调侃，心里已经在担心'] },
+      { q:'你最容易被哪种话击中？', a:['“有你在，我就安心很多”','“你真的很清醒”','“你身上有股不服输的劲”','“其实你没有看起来那么无所谓”'] },
+      { q:'面对压力，你第一反应通常是：', a:['先消化情绪，再慢慢处理','把问题拆开，找最稳的解法','立刻行动，边做边调整','表面没事，晚上自己反复想'] },
+      { q:'你在人群里最像哪种角色？', a:['让气氛变柔和的人','安静观察全局的人','主动推进事情的人','看似随意但很有存在感的人'] },
+      { q:'如果被误解了，你通常会：', a:['想解释，但又怕越说越乱','看值不值得解释，不值得就算了','直接说清楚，不接受被扣帽子','表面笑笑，心里默默拉开距离'] },
+      { q:'你更喜欢哪种生活节奏？', a:['稳定一点，有熟悉的人和事','自由一点，有自己的空间','高效一点，想做就马上做','松弛一点，但情绪要有出口'] },
+      { q:'你最怕别人怎么看你？', a:['觉得我太敏感、太麻烦','觉得我太冷淡、太难接近','觉得我太强势、太不好说话','觉得我太复杂、太难懂'] },
+      { q:'一段关系让你真正放松的前提是：', a:['对方稳定、真诚、愿意回应','彼此有边界，不互相消耗','可以坦白表达，不用压着自己','懂我的反差，不只看表面'] },
+      { q:'你最容易在哪一刻心软？', a:['看到别人脆弱又努力的时候','对方真诚承认错误的时候','有人坚定选择你的时候','对方明明在逞强却很孤单的时候'] },
+      { q:'做决定时，你更依赖：', a:['感受对不对，心里安不安心','逻辑通不通，风险大不大','目标清不清楚，值不值得冲','直觉有没有被点亮，情绪有没有回应'] },
+      { q:'你最像哪种“隐藏底色”？', a:['软软的光，能接住别人','冷静的雾，看得清却不声张','带风的火，越难越想赢','夜里的海，安静但很深'] },
+      { q:'别人靠近你时，你通常会：', a:['先释放善意，但慢慢确认安全感','先观察对方的边界感和分寸','看对方是否足够真诚直接','一边热情，一边保留真实情绪'] },
+      { q:'你最讨厌自己哪一点？', a:['太容易替别人着想','想太多，很难完全放松','不喜欢示弱，什么都想自己扛','情绪很满，却不太会说出来'] },
+      { q:'你最容易被哪种人吸引？', a:['温暖稳定，给人安全感的人','清醒独立，有脑子的人','勇敢坦荡，有生命力的人','神秘松弛，有故事感的人'] },
+      { q:'真正生气时，你更可能：', a:['难过比愤怒更多','冷下来，不想再多说','直接表达底线','表面平静，其实已经记住了'] },
+      { q:'你希望别人记住你的什么？', a:['善良和真心','分寸和清醒','力量和魄力','气质和独特感'] },
+      { q:'你对亲密关系的底层需求是：', a:['被坚定地偏爱','被尊重空间和选择','被平等对待，不被压制','被真正看懂，而不是被定义'] },
+      { q:'你最像哪一句话？', a:['我很软，但不是没有底线','我不冷，只是不轻易交付','我可以一个人走很远','我笑着，但心里有一整片海'] },
+      { q:'如果给现在的你一个提醒，你最需要听见的是：', a:['别总替别人圆场，也要照顾自己','别把清醒变成防备，偶尔可以相信','别急着证明，真正的你已经很有力量','别把情绪藏太深，值得的人会愿意懂你'] }
+    ];
+
+    const RESULTS = {
+      A:{
+        code:'A', name:'温柔共感型', desc:'你骨子里很柔软，但这份柔软不是软弱，是你感知世界的能力。',
+        cards:[
+          ['你的骨子密码','你很容易捕捉到别人的情绪，也很容易被真诚打动。你不是没主见，只是习惯先把关系放在心上。你的温柔有分量，它让人靠近，也让你偶尔累。'],
+          ['你的关系底色','你需要稳定、回应和明确的在意。忽冷忽热会让你消耗很大，因为你对细节太敏锐了。真正适合你的人，不会让你一直猜。'],
+          ['你的隐藏力量','你最厉害的地方，是能让紧绷的人放松下来。你不是没有边界，只是边界常常来得比较晚。学会早点说“不”，你的能量会回来。'],
+          ['别人最容易误会你的点','别人可能以为你太好说话，但其实你心里什么都明白。你只是愿意给机会，不代表没有底线。'],
+          ['给你的参考人格','像一束软光，温柔但不暗淡。你要练习的不是变硬，而是把温柔留给值得的人。']
+        ]
+      },
+      B:{
+        code:'B', name:'清醒边界型', desc:'你不是冷，你只是太知道什么值得，什么不值得。',
+        cards:[
+          ['你的骨子密码','你骨子里有很强的观察力。你不会轻易上头，也不会随便交心。比起热闹，你更在意关系是否舒服、真诚、有边界。'],
+          ['你的关系底色','你讨厌被黏住、被打扰、被情绪绑架。你可以很在意一个人，但前提是对方懂分寸。你的爱不是扑上去，而是稳定地站在旁边。'],
+          ['你的隐藏力量','你很擅长在混乱里保持清醒。别人还在情绪里打转时，你已经开始判断问题的核心。你的冷静，是你的保护壳，也是你的高级感。'],
+          ['别人最容易误会你的点','别人可能觉得你难靠近、太冷淡，但其实你只是慢热。你不喜欢无效社交，也不想把真实的自己随便交出去。'],
+          ['给你的参考人格','像一面干净的镜子，清醒、克制、有距离感。你要练习的不是降低标准，而是在安全的人面前允许自己松一点。']
+        ]
+      },
+      C:{
+        code:'C', name:'独立锋芒型', desc:'你骨子里有一股不服输的劲，越被限制，越想自己闯出去。',
+        cards:[
+          ['你的骨子密码','你不喜欢被安排，也不喜欢被定义。你更相信行动带来的答案。对你来说，人生不是等别人批准，而是自己先迈出去。'],
+          ['你的关系底色','你需要的是平等和尊重，而不是控制和指挥。真正适合你的人，不会压你的光，而是能和你一起往前走。'],
+          ['你的隐藏力量','你有很强的自我驱动力。遇到喜欢的东西，你不会一直犹豫，而是想办法靠近。哪怕过程不完美，你也愿意边走边修正。'],
+          ['别人最容易误会你的点','别人可能觉得你强势、不好说话，但其实你只是讨厌被轻视。你不是非要赢，你只是不能接受自己被随便安排。'],
+          ['给你的参考人格','像一阵带火的风，直接、清楚、有生命力。你要练习的不是收起锋芒，而是把锋芒用在真正重要的地方。']
+        ]
+      },
+      D:{
+        code:'D', name:'深海反差型', desc:'你看起来随意，骨子里却很深，很多情绪只有你自己知道。',
+        cards:[
+          ['你的骨子密码','你身上有一种反差感。你可以很会接话、很有存在感，也可以突然安静下来，把真实情绪藏得很深。你不是难懂，是层次太多。'],
+          ['你的关系底色','你真正需要的是被看见，而不是被简单评价。你不喜欢别人只看你的外在状态，因为你知道自己心里还有很多没说出口的部分。'],
+          ['你的隐藏力量','你的感受力很强，情绪也很有深度。这让你对人、对关系、对氛围都很敏锐。你适合把复杂感变成表达，而不是一直闷在心里。'],
+          ['别人最容易误会你的点','别人可能觉得你洒脱、不在意，但其实你很容易记住细节。你不是无所谓，你只是习惯先把情绪收起来。'],
+          ['给你的参考人格','像夜里的海，表面平静，里面有潮汐。你要练习的不是变简单，而是让值得的人靠近你的真实。']
+        ]
+      }
+    };
+
+    const state = { page:0, answers:Array(QUESTIONS.length).fill(null), perPage:6 };
+    const $ = (id)=>document.getElementById(id);
+    const screens = { home:$('homeScreen'), quiz:$('quizScreen'), result:$('resultScreen') };
+
+    function show(name){ Object.values(screens).forEach(s=>s.classList.remove('active')); screens[name].classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+    function renderQuiz(){
+      const start = state.page * state.perPage;
+      const end = Math.min(start + state.perPage, QUESTIONS.length);
+      const totalPages = Math.ceil(QUESTIONS.length / state.perPage);
+      $('partText').textContent = `Part ${state.page+1} / ${totalPages}`;
+      const percent = Math.round(((state.page+1)/totalPages)*100);
+      $('percentText').textContent = percent + '%';
+      $('progressBar').style.width = percent + '%';
+      $('prevBtn').classList.toggle('hide', state.page === 0);
+      $('nextBtn').textContent = state.page === totalPages-1 ? 'ANALYZE RESULT' : 'NEXT STEP';
+      $('tipText').classList.remove('show');
+
+      const wrap = $('questionsWrap');
+      wrap.innerHTML = '';
+      for(let i=start;i<end;i++){
+        const item = QUESTIONS[i];
+        const q = document.createElement('section');
+        q.className = 'question';
+        q.innerHTML = `<h2 class="q-title"><span class="num">${i+1}</span><span>${item.q}</span></h2>`;
+        const opts = document.createElement('div');
+        opts.className = 'options';
+        item.a.forEach((text,idx)=>{
+          const key = ['A','B','C','D'][idx];
+          const btn = document.createElement('div');
+          btn.className = 'option' + (state.answers[i]===key ? ' selected' : '');
+          btn.setAttribute('role','button');
+          btn.setAttribute('tabindex','0');
+          btn.innerHTML = `<span class="letter">${key}.</span><span class="text">${text}</span>`;
+          btn.onclick = () => { state.answers[i]=key; renderQuiz(); };
+          btn.onkeydown = e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); state.answers[i]=key; renderQuiz(); } };
+          opts.appendChild(btn);
+        });
+        q.appendChild(opts);
+        wrap.appendChild(q);
+      }
+    }
+    function pageComplete(){
+      const start = state.page * state.perPage;
+      const end = Math.min(start + state.perPage, QUESTIONS.length);
+      return state.answers.slice(start,end).every(Boolean);
+    }
+    function calculate(){
+      const scores = {A:0,B:0,C:0,D:0};
+      state.answers.forEach((x,i)=>{ if(x) scores[x] += 1 + i*0.001; });
+      const order = ['A','B','C','D'].sort((x,y)=>scores[y]-scores[x]);
+      return { winner:order[0], scores };
+    }
+    function renderResult(){
+      const {winner,scores} = calculate();
+      const r = RESULTS[winner];
+      $('resultCode').textContent = r.code;
+      $('resultName').textContent = r.name;
+      $('resultDesc').textContent = r.desc;
+      $('scoreMini').innerHTML = ['A','B','C','D'].map(k=>`<span class="pill">${k}：${Math.floor(scores[k])}</span>`).join('');
+      $('resultCards').innerHTML = r.cards.map(([title,body])=>`<article class="card"><h3 class="card-title">${title}</h3><p>${body}</p></article>`).join('');
+    }
+    function resultText(){
+      const {winner} = calculate();
+      const r = RESULTS[winner];
+      return `我的测试结果：${r.code}｜${r.name}\n\n${r.desc}\n\n` + r.cards.map(c=>`【${c[0]}】\n${c[1]}`).join('\n\n');
+    }
+
+    $('startBtn').onclick = () => { state.page=0; renderQuiz(); show('quiz'); };
+    $('prevBtn').onclick = () => { if(state.page>0){ state.page--; renderQuiz(); window.scrollTo({top:0,behavior:'smooth'}); } };
+    $('nextBtn').onclick = () => {
+      if(!pageComplete()){ $('tipText').classList.add('show'); return; }
+      const totalPages = Math.ceil(QUESTIONS.length / state.perPage);
+      if(state.page < totalPages-1){ state.page++; renderQuiz(); window.scrollTo({top:0,behavior:'smooth'}); }
+      else { renderResult(); show('result'); }
+    };
+    $('restartBtn').onclick = () => { state.page=0; state.answers.fill(null); renderQuiz(); show('home'); };
+    $('copyBtn').onclick = async () => {
+      try{
+        await navigator.clipboard.writeText(resultText());
+        $('copyBtn').textContent = '已复制';
+        setTimeout(()=>$('copyBtn').textContent='复制结果文案',1300);
+      }catch(e){
+        const area = document.createElement('textarea');
+        area.value = resultText(); document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove();
+        $('copyBtn').textContent = '已复制';
+        setTimeout(()=>$('copyBtn').textContent='复制结果文案',1300);
+      }
+    };
+  </script>
+</body>
+</html>
